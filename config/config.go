@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"strings"
 )
 
 // Config holds all configuration for the application
@@ -11,6 +12,7 @@ type Config struct {
 	Database DatabaseConfig
 	Paybill  PaybillConfig
 	Fees     FeeConfig
+	Security SecurityConfig
 }
 
 // ServerConfig holds server configuration
@@ -49,6 +51,21 @@ type FeeConfig struct {
 	WithdrawalFeeRate float64 // percentage rate (e.g., 3.0 for 3%)
 }
 
+// SecurityConfig holds security configuration
+type SecurityConfig struct {
+	JWTSecret           string
+	JWTIssuer           string
+	JWTExpirationHours  int
+	EncryptionKey       string
+	EncryptionSalt      string
+	RateLimitRPS        int    // requests per second
+	RateLimitWindow     int    // window in minutes
+	MaxRequestSize      int64  // max request body size in bytes
+	RequestTimeout      int    // request timeout in seconds
+	EnableEncryption    bool   // enable data encryption
+	APIKeys             []string // valid API keys
+}
+
 // LoadConfig loads configuration from environment variables
 func LoadConfig() *Config {
 	// Legacy fixed fee support
@@ -60,6 +77,24 @@ func LoadConfig() *Config {
 	withdrawalFeeType := getEnv("WITHDRAWAL_FEE_TYPE", "percentage")
 	depositFeeRate, _ := strconv.ParseFloat(getEnv("DEPOSIT_FEE_RATE", "3.0"), 64)
 	withdrawalFeeRate, _ := strconv.ParseFloat(getEnv("WITHDRAWAL_FEE_RATE", "3.0"), 64)
+
+	// Security configuration
+	jwtExpirationHours, _ := strconv.Atoi(getEnv("JWT_EXPIRATION_HOURS", "24"))
+	rateLimitRPS, _ := strconv.Atoi(getEnv("RATE_LIMIT_RPS", "100"))
+	rateLimitWindow, _ := strconv.Atoi(getEnv("RATE_LIMIT_WINDOW", "1"))
+	maxRequestSize, _ := strconv.ParseInt(getEnv("MAX_REQUEST_SIZE", "1048576"), 10, 64) // 1MB default
+	requestTimeout, _ := strconv.Atoi(getEnv("REQUEST_TIMEOUT", "30"))
+	enableEncryption, _ := strconv.ParseBool(getEnv("ENABLE_ENCRYPTION", "true"))
+	
+	// Parse API keys from comma-separated string
+	apiKeysStr := getEnv("API_KEYS", "")
+	var apiKeys []string
+	if apiKeysStr != "" {
+		apiKeys = strings.Split(apiKeysStr, ",")
+		for i, key := range apiKeys {
+			apiKeys[i] = strings.TrimSpace(key)
+		}
+	}
 
 	return &Config{
 		Server: ServerConfig{
@@ -89,6 +124,19 @@ func LoadConfig() *Config {
 			WithdrawalFeeType: withdrawalFeeType,
 			DepositFeeRate:    depositFeeRate,
 			WithdrawalFeeRate: withdrawalFeeRate,
+		},
+		Security: SecurityConfig{
+			JWTSecret:          getEnv("JWT_SECRET", "your-super-secret-jwt-key-change-in-production"),
+			JWTIssuer:          getEnv("JWT_ISSUER", "paybill-system"),
+			JWTExpirationHours: jwtExpirationHours,
+			EncryptionKey:      getEnv("ENCRYPTION_KEY", "your-32-char-encryption-key-here"),
+			EncryptionSalt:     getEnv("ENCRYPTION_SALT", "your-salt-here"),
+			RateLimitRPS:       rateLimitRPS,
+			RateLimitWindow:    rateLimitWindow,
+			MaxRequestSize:     maxRequestSize,
+			RequestTimeout:     requestTimeout,
+			EnableEncryption:   enableEncryption,
+			APIKeys:            apiKeys,
 		},
 	}
 }

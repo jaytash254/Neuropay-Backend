@@ -38,12 +38,14 @@ type Transaction struct {
 
 // Customer represents a customer account
 type Customer struct {
-	ID        string    `json:"id" db:"id"`
-	PhoneNumber string  `json:"phone_number" db:"phone_number"`
-	Name      string    `json:"name" db:"name"`
-	Balance   float64   `json:"balance" db:"balance"`
-	CreatedAt time.Time `json:"created_at" db:"created_at"`
-	UpdatedAt time.Time `json:"updated_at" db:"updated_at"`
+	ID                  string    `json:"id" db:"id"`
+	PhoneNumber         string    `json:"phone_number" db:"phone_number"`
+	PhoneNumberEncrypted string    `json:"-" db:"phone_number_encrypted"` // Encrypted phone number
+	Name                string    `json:"name" db:"name"`
+	NameEncrypted       string    `json:"-" db:"name_encrypted"` // Encrypted name
+	Balance             float64   `json:"balance" db:"balance"`
+	CreatedAt           time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at" db:"updated_at"`
 }
 
 // PaybillCallback represents the callback data from Paybill API

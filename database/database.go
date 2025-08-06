@@ -4,10 +4,10 @@ import (
 	"database/sql"
 	"fmt"
 	"strings"
-	"time"
 
 	"paybill-system/config"
 	"paybill-system/models"
+	"paybill-system/utils"
 
 	_ "github.com/lib/pq"
 )
@@ -102,7 +102,7 @@ func (db *DB) CreateCustomer(customer *models.Customer) error {
 	query := `INSERT INTO customers (id, phone_number, name, balance, created_at, updated_at)
 			  VALUES ($1, $2, $3, $4, $5, $6)`
 	
-	now := time.Now()
+	now := utils.NowEAT()
 	customer.CreatedAt = now
 	customer.UpdatedAt = now
 	
@@ -115,7 +115,7 @@ func (db *DB) CreateCustomer(customer *models.Customer) error {
 // UpdateCustomerBalance updates a customer's balance
 func (db *DB) UpdateCustomerBalance(customerID string, newBalance float64) error {
 	query := `UPDATE customers SET balance = $1, updated_at = $2 WHERE id = $3`
-	_, err := db.conn.Exec(query, newBalance, time.Now(), customerID)
+	_, err := db.conn.Exec(query, newBalance, utils.NowEAT(), customerID)
 	return err
 }
 
@@ -125,7 +125,7 @@ func (db *DB) CreateTransaction(transaction *models.Transaction) error {
 			  status, paybill_ref, description, created_at, updated_at)
 			  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`
 	
-	now := time.Now()
+	now := utils.NowEAT()
 	transaction.CreatedAt = now
 	transaction.UpdatedAt = now
 	
@@ -139,7 +139,7 @@ func (db *DB) CreateTransaction(transaction *models.Transaction) error {
 // UpdateTransactionStatus updates a transaction's status
 func (db *DB) UpdateTransactionStatus(transactionID string, status models.TransactionStatus) error {
 	query := `UPDATE transactions SET status = $1, updated_at = $2 WHERE id = $3`
-	_, err := db.conn.Exec(query, status, time.Now(), transactionID)
+	_, err := db.conn.Exec(query, status, utils.NowEAT(), transactionID)
 	return err
 }
 
