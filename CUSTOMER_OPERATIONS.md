@@ -34,9 +34,12 @@ curl -X POST http://localhost:8080/api/test/deposit \
 ```
 
 **Fee Structure:**
-- **Deposit Fee:** KES 30.00 (configurable)
-- **Customer receives:** Amount - Deposit Fee
-- **Example:** Deposit KES 1000 → Customer gets KES 970
+- **Deposit Fee:** 3% of transaction amount
+- **Customer receives:** Amount - (Amount × 3%)
+- **Examples:** 
+  - Deposit KES 100 → Fee KES 3.00 → Customer gets KES 97.00
+  - Deposit KES 1000 → Fee KES 30.00 → Customer gets KES 970.00
+  - Deposit KES 10000 → Fee KES 300.00 → Customer gets KES 9700.00
 
 ---
 
@@ -98,9 +101,12 @@ curl -X POST http://localhost:8080/api/withdraw \
 ```
 
 **Fee Structure:**
-- **Withdrawal Fee:** KES 30.00 (configurable)
-- **Customer receives:** Requested Amount - Withdrawal Fee
-- **Example:** Withdraw KES 500 → Customer gets KES 470
+- **Withdrawal Fee:** 3% of transaction amount
+- **Customer receives:** Requested Amount - (Requested Amount × 3%)
+- **Examples:**
+  - Withdraw KES 100 → Fee KES 3.00 → Customer gets KES 97.00
+  - Withdraw KES 500 → Fee KES 15.00 → Customer gets KES 485.00
+  - Withdraw KES 1000 → Fee KES 30.00 → Customer gets KES 970.00
 
 ---
 

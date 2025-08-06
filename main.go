@@ -28,8 +28,16 @@ func main() {
 
 	// Initialize services
 	paybillService := services.NewPaybillService(&cfg.Paybill, db, &cfg.Fees)
-	log.Printf("Paybill service initialized with fees: Deposit=KES %.2f, Withdrawal=KES %.2f", 
-		cfg.Fees.DepositFee, cfg.Fees.WithdrawalFee)
+	
+	// Log fee configuration
+	if cfg.Fees.DepositFeeType == "percentage" {
+		log.Printf("Paybill service initialized with percentage-based fees:")
+		log.Printf("  Deposit: %.1f%% of transaction amount", cfg.Fees.DepositFeeRate)
+		log.Printf("  Withdrawal: %.1f%% of transaction amount", cfg.Fees.WithdrawalFeeRate)
+	} else {
+		log.Printf("Paybill service initialized with fixed fees: Deposit=KES %.2f, Withdrawal=KES %.2f", 
+			cfg.Fees.DepositFee, cfg.Fees.WithdrawalFee)
+	}
 
 	// Initialize handlers
 	handler := handlers.NewHandler(paybillService)

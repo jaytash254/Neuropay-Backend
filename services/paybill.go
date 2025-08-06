@@ -113,8 +113,8 @@ func (ps *PaybillService) ProcessDeposit(callback *models.PaybillCallback) error
 		return fmt.Errorf("invalid amount: %w", err)
 	}
 	
-	// Calculate fees and net amount
-	serviceFee := ps.fees.DepositFee
+	// Calculate fees and net amount using the new fee calculation
+	serviceFee := ps.fees.CalculateDepositFee(amount)
 	netAmount := amount - serviceFee
 	
 	// Get or create customer
@@ -183,8 +183,8 @@ func (ps *PaybillService) ProcessWithdrawal(request *models.WithdrawRequest) (*m
 		}, nil
 	}
 	
-	// Calculate withdrawal fee and amount to send
-	withdrawalFee := ps.fees.WithdrawalFee
+	// Calculate withdrawal fee and amount to send using the new fee calculation
+	withdrawalFee := ps.fees.CalculateWithdrawalFee(request.Amount)
 	amountToSend := request.Amount - withdrawalFee
 	
 	// Check if customer has sufficient balance
