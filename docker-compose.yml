@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=paybill_user
+      - DB_PASSWORD=paybill_password
+      - DB_NAME=paybill_system
+      - DB_SSLMODE=disable
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8080
+      - DEPOSIT_FEE=30.0
+      - WITHDRAWAL_FEE=30.0
+      - PAYBILL_CALLBACK_URL=http://localhost:8080/callback
+      - PAYBILL_API_BASE_URL=https://sandbox.safaricom.co.ke
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=paybill_user
+      - POSTGRES_PASSWORD=paybill_password
+      - POSTGRES_DB=paybill_system
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Optional: pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@example.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
